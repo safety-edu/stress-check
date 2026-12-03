@@ -65,7 +65,7 @@ li+li{margin-top:4px}
 .btn{font:inherit;font-family:var(--font-display);font-weight:600;font-size:1.02rem;min-height:52px;padding:10px 20px;border-radius:10px;border:2px solid var(--accent);background:var(--accent);color:var(--on-accent);cursor:pointer}
 .btn.ghost{background:transparent;color:var(--accent-strong)}
 a.btn{display:inline-flex;align-items:center;justify-content:center;text-align:center;text-decoration:none;box-sizing:border-box}
-.steps4 .later{opacity:.5}
+.steps4 .later,.steps4 .skip{opacity:.45}
 .steps4 .later span::after{content:" · 다음 QR"}
 .codebox{display:flex;flex-direction:column;gap:8px}
 .codebox .code{font-family:var(--f-num,monospace);font-size:14px;background:var(--band,transparent);border:1px dashed var(--accent);border-radius:8px;padding:10px;word-break:break-all;user-select:all;margin:0}
@@ -308,7 +308,7 @@ details[open]>summary{margin-bottom:10px}
    공통 상태 (sessionStorage: 탭을 닫으면 지워짐 · 외부 전송 없음)
    ================================================================ */
 /* 링크별 모드: ?m=12 (STEP 1·2 수업용), ?m=34 (STEP 3·4 수업용), ?m=re (4주 후 재진단), ?m=qr (강사용 QR). 없으면 전체 */
-const MODE=(()=>{let q="";try{q=new URLSearchParams(location.search).get("m")||""}catch(e){}if(!q)q=(location.hash||"").replace(/^#/,"");q=String(q).toLowerCase();return({"12":"12","34":"34","re":"re","qr":"qr"})[q]||"all"})();
+const MODE=(()=>{let q="";try{q=new URLSearchParams(location.search).get("m")||""}catch(e){}if(!q)q=(location.hash||"").replace(/^#/,"");q=String(q).toLowerCase();return({"1":"1","12":"12","34":"34","re":"re","qr":"qr"})[q]||"all"})();
 const IN_FRAME=(()=>{try{return window.self!==window.top}catch(e){return true}})();
 const KEY=MODE==="re"?"stress-platform-re-v1":"stress-platform-v1";
 /* 다음 QR·재진단으로 넘기는 결과 (이 기기 브라우저에만 보관, 전송 없음) */
@@ -692,6 +692,7 @@ const stripLead=s=>s.replace(/^[^:]+:\s*/,"");
    화면 이동
    ================================================================ */
 function allowed(v){
+  if(MODE==="1")return["home","s1","s1r"].includes(v);
   if(MODE==="12")return["home","s1","s1r","s2","s2r"].includes(v);
   if(MODE==="34")return["home","s1r","s2r","s3","s4"].includes(v);
   if(MODE==="re")return["home","s1","s1r"].includes(v);
@@ -714,8 +715,8 @@ function header(){
   const done={s1:kossDone(),s2:discDone(),s3:kossDone()&&discDone(),s4:kossDone()&&discDone()};
   ["s1","s2","s3","s4"].forEach((s,i)=>{const b=$("nav"+(i+1));b.classList.toggle("on",base===s);b.classList.toggle("done",done[s]&&base!==s);b.disabled=!(canGo(s)||(s==="s1"&&canGo("s1r"))||(s==="s2"&&canGo("s2r")));b.setAttribute("aria-current",base===s?"step":"false")});
   $("topNote").textContent=MODE==="qr"?"강사용":ST.date?"점검일 "+ST.date.replace(/-/g,".")+".":"";
-  const nav=document.querySelector(".stepper");nav.hidden=MODE==="re"||MODE==="qr";
-  if(MODE==="re")$("topLabel").textContent="4주 후 재진단";if(MODE==="qr")$("topLabel").textContent="강사용 수업 QR";
+  const nav=document.querySelector(".stepper");nav.hidden=MODE==="re"||MODE==="qr"||MODE==="1";
+  if(MODE==="re")$("topLabel").textContent="4주 후 재진단";if(MODE==="1")$("topLabel").textContent="직무스트레스 자가점검";if(MODE==="qr")$("topLabel").textContent="강사용 수업 QR";
   if(MODE==="12"){$("nav3").title=$("nav4").title="다음 QR에서 이어집니다"}
 }
 function render(){
@@ -735,21 +736,21 @@ const sampleFlag=()=>ST.sample?`<p class="sample-flag">강사 시연용 예시 �
 /* ---------------- 시작 화면 (QR 접속) ---------------- */
 function renderHome(){
   if(MODE==="34")return renderHome34();if(MODE==="qr")return renderQR();if(MODE==="re")ensureBase();
-  const RE=MODE==="re",M12=MODE==="12";
+  const RE=MODE==="re",M12=MODE==="12",M1=MODE==="1";
   const intro=RE?`<section class="card">
     <p class="kicker">4주 후 재진단 · KOSS-SF1 26문항 · 약 8분</p>
     <h1>4주 동안 무엇이<br>달라졌을까요?</h1>
     <p>처음 했던 직무스트레스 자가점검을 다시 하고, 처음 결과와 영역별로 비교합니다. STEP 3에서 정한 실천이 일터 요인에 어떤 변화를 주었는지 살펴보세요.</p>
     ${baseBlock()}
   </section>`:`<section class="card">
-    <p class="kicker">QR 접속 · 참여형 활동 · ${M12?"오늘은 STEP 1·2까지":"약 20분"}</p>
+    <p class="kicker">QR 접속 · 참여형 활동 · ${M1?"직무스트레스 자가점검 · 약 10분":M12?"오늘은 STEP 1·2까지":"약 20분"}</p>
     <h1>나의 직무스트레스,<br>4단계로 살펴보기</h1>
     <p>일터의 어떤 요인이 나에게 부담을 주는지 확인하고, 내가 스트레스에 어떻게 반응하는지 이해한 뒤, 나와 동료에게 맞는 관리방법을 찾습니다.</p>
     <div class="steps4">
       <div><b>STEP 1</b><em>나의 직무스트레스 확인</em><span>KOSHA GUIDE E-G-2-2025 KOSS-SF1 26문항 · 약 8분</span></div>
-      <div><b>STEP 2</b><em>나의 스트레스 반응 이해</em><span>종이 DISC 검사지 점수 입력 · 약 10분</span></div>
-      <div${M12?' class="later"':""}><b>STEP 3</b><em>나에게 맞는 관리방법</em><span>개인별 대처방법과 4주 행동계획</span></div>
-      <div${M12?' class="later"':""}><b>STEP 4</b><em>관리감독자로서 동료 이해</em><span>유형별 스트레스 반응과 지원 방법</span></div>
+      <div${M1?' class="skip"':""}><b>STEP 2</b><em>나의 스트레스 반응 이해</em><span>종이 DISC 검사지 점수 입력 · 약 10분</span></div>
+      <div${M12?' class="later"':M1?' class="skip"':""}><b>STEP 3</b><em>나에게 맞는 관리방법</em><span>개인별 대처방법과 4주 행동계획</span></div>
+      <div${M12?' class="later"':M1?' class="skip"':""}><b>STEP 4</b><em>관리감독자로서 동료 이해</em><span>유형별 스트레스 반응과 지원 방법</span></div>
     </div>
   </section>`;
   app.innerHTML=`${intro}
@@ -846,7 +847,7 @@ function renderHome34(){
 }
 
 /* ---------------- 강사용 수업 QR ---------------- */
-const QRLINKS=[["12","STEP 1·2","직무스트레스 확인과 DISC 행동유형. 수업 시작할 때 띄워 주세요."],["34","STEP 3·4","관리방법 찾기와 동료 이해. STEP 2까지 마친 뒤 띄워 주세요."],["re","4주 후 재진단","KOSS만 다시 하고 처음 결과와 비교해요. 수업 끝에 안내하거나 문자로 보내 주세요."]];
+const QRLINKS=[["1","STEP 1만 (2시간 과정)","직무스트레스 자가점검만 하고 결과 PDF를 받아요. STEP 1에서 끝나는 과정에 띄워 주세요."],["12","STEP 1·2","직무스트레스 확인과 DISC 행동유형. 수업 시작할 때 띄워 주세요."],["34","STEP 3·4","관리방법 찾기와 동료 이해. STEP 2까지 마친 뒤 띄워 주세요."],["re","4주 후 재진단","KOSS만 다시 하고 처음 결과와 비교해요. 수업 끝에 안내하거나 문자로 보내 주세요."]];
 const QBKEY="stress-platform-qr-base";
 function loadScript(urls){return new Promise((ok,no)=>{const tryI=i=>{if(i>=urls.length)return no(new Error("load"));const s=document.createElement("script");s.src=urls[i];s.onload=()=>ok();s.onerror=()=>{s.remove();tryI(i+1)};document.head.appendChild(s)};tryI(0)})}
 function qrSvg(u){const q=qrcode(0,"M");q.addData(u,"Byte");q.make();return q.createSvgTag({cellSize:8,margin:2,scalable:true,alt:"QR",title:u})}
@@ -972,7 +973,20 @@ function renderKossResult(){
     <div class="tblwrap"><table><thead><tr><th>영역</th><th>내 점수</th><th>하위25%</th><th>하위26~50%</th><th>상위26~50%<br>경계</th><th>상위25%<br>고위험</th></tr></thead><tbody>
     ${[...ds,{k:"총점",v:total,ref:tref,lv:tlv,band:R.tband}].map(d=>{const t=rangeTxt(d.ref);const bg=["var(--ok-soft)","var(--ok-soft)","var(--mid-soft)","var(--warn-soft)"];return`<tr><td>${d.k}</td><td>${f1(d.v)}</td>${t.map((x,i)=>`<td style="${i===d.band?"background:"+bg[i]+";font-weight:700":""}">${x}</td>`).join("")}</tr>`}).join("")}
     </tbody></table></div><p class="note">출처: ${esc(CFG.src)}</p></details>
-  <div class="row noprint">${MODE==="34"?"":`<button class="btn ghost" type="button" id="edit">응답 고치기</button>`}${RE?"":`<button class="btn" type="button" id="next">STEP 2 · 나의 스트레스 반응 ${MODE==="34"?"결과 보기":"알아보기"}</button>`}</div>`;
+  ${MODE==="1"?`<section class="card">
+    <h2>나의 직무스트레스 예방 실천 ${evB("r")}</h2>
+    <span class="evsrc">근거: ${SRC.plan}</span>
+    <div class="prog6">${PG.steps.map((s,i)=>`<div class="st"><span class="no">${i+1}</span><div class="body"><span class="stage">${s.stage}</span><h3>${s.title}</h3>${s.html}</div></div>`).join("")}</div>
+  </section>`:""}
+  ${RE||MODE==="34"?"":`<section class="card noprint">
+    <h2>STEP 1 결과만 PDF로 받기</h2>
+    <p class="small muted">8각형 도표, 영역별 점수, 먼저 살펴볼 일터 요인, 예방 실천과 조직 개선방안을 A4 PDF로 저장합니다. 파일은 이 휴대폰(PC)에만 저장되고 어디에도 전송되지 않습니다.${MODE==="1"?"":" STEP 4까지 마치면 전체 결과지를 받을 수 있어요."}</p>
+    <div class="row"><button class="btn${MODE==="1"?"":" ghost"}" type="button" id="pdf">STEP 1 결과 PDF 다운로드</button></div>
+    <p class="small muted" id="pdfMsg" role="status" hidden></p>
+    ${MODE==="1"&&!ST.sample?codeBox("4주 후 재진단에서 지금 결과와 비교할 때 쓰는 코드예요. PDF에도 들어 있어요."):""}
+  </section>`}
+  <div class="row noprint">${MODE==="34"?"":`<button class="btn ghost" type="button" id="edit">응답 고치기</button>`}${RE||MODE==="1"?"":`<button class="btn" type="button" id="next">STEP 2 · 나의 스트레스 반응 ${MODE==="34"?"결과 보기":"알아보기"}</button>`}</div>`;
+  wirePdf();wireCode();
   if($("edit"))$("edit").addEventListener("click",()=>{ST.kPage=1;go("s1")});
   if($("next"))$("next").addEventListener("click",()=>go(discDone()?"s2r":"s2"));
   if(RE&&!ST.base)wireBase();
@@ -1301,11 +1315,41 @@ function buildReport(){
   el.innerHTML=B.map(b=>`<div class="rb">${b}</div>`).join("");
   return [...el.querySelectorAll(".rb")];
 }
+/* STEP 1만 결과지 (DISC 없이 KOSS 결과와 KOSS 기반 예방 프로그램) */
+function buildReportK(){
+  const {R,P,PG}=kossResult();const {ds,total,tref,tlv}=R;
+  const gtxt=ST.gender==="f"?"여성":"남성",rtxt=ST.role==="s"?"관리감독자":"근로자",sup=ST.role==="s";
+  const lv=l=>`<b style="color:${LVC[l]}">${LV[l]}</b>`;
+  const ul=a=>`<ul>${a.map(x=>`<li>${x}</li>`).join("")}</ul>`;
+  const el=$("report");const B=[];
+  B.push(`<p class="sub">산업안전보건교육 · 직무스트레스의 관리</p><h1>나의 직무스트레스 자가점검 결과</h1>
+    <p class="sub">점검일 ${esc(ST.date)} (한국시간) · ${gtxt} · ${rtxt}${ST.sample?" · <b style='color:#a8780c'>강사 시연용 예시 결과</b>":""}</p>
+    <table class="t"><tr><th>직무스트레스 총점</th><td><b>${f1(total)}점</b> · ${lv(tlv)} <span class="sub">(${gtxt} 중앙값 ${f1(tref[1])}, 고위험 ${f1(tref[2])} 이상)</span></td></tr>
+    <tr><th>먼저 살펴볼 요인</th><td>${PG.focus.map((d,i)=>(i+1)+"순위 <b>"+d.k+"</b> "+f1(d.v)+"점 · "+lv(d.lv)).join("<br>")}</td></tr>
+    <tr><th>4주 뒤 재점검</th><td>${fmtD(addDays(ST.date,28))} (${addDays(ST.date,28)})</td></tr>
+    ${ST.sample?"":`<tr><th>재진단용 결과 코드</th><td style="font-family:monospace;word-break:break-all">${esc(curCode())}<br><span class="sub">4주 후 재진단 화면에 넣으면 지금 결과와 비교해 줍니다. 이름은 담기지 않습니다.</span></td></tr>`}</table>`);
+  B.push(`<h2>8개 영역 한눈에 보기 (${esc(CFG.name)}, ${esc(CFG.code)})</h2><div style="width:520px;margin:0 auto">${radarSVG(ds,PRINT).replace('id="radar"','')}</div>
+    <p class="sub" style="text-align:center">초록 = 정상(중앙값 이하) · 노랑 = 경계 · 빨강 = 고위험(상위25%)</p>`);
+  B.push(`<table class="t c"><thead><tr><th>영역</th><th>내 점수</th><th>판정</th><th>중앙값</th><th>고위험 기준</th><th style="text-align:left">무엇을 보나요</th></tr></thead><tbody>
+    ${[...ds,{k:"총점",v:total,ref:tref,lv:tlv,desc:"8개 영역 평균"}].map(d=>`<tr><td class="l"><b>${d.k}</b></td><td><b>${f1(d.v)}</b></td><td>${lv(d.lv)}</td><td>${f1(d.ref[1])}</td><td>${f1(d.ref[2])} 이상</td><td class="l sub">${d.desc||""}</td></tr>`).join("")}</tbody></table>
+    <p class="sub">높게 나온 영역은 "내가 약하다"가 아니라 "일터의 이 요인이 나에게 부담이 된다"는 뜻입니다. 출처: ${esc(CFG.src)}</p>`);
+  B.push(`<h2>나에게 맞는 실천 <span class="sub">[교육용 재구성]</span></h2>${PG.focus.map(d=>`<p class="h">${d.k} <span class="sub">근거: ${esc(SRC_DOM[d.k]||SRC.domain)}</span></p>${ul(TIPS[d.k].me)}`).join("")}
+    <p class="h">기본 회복 습관 <span class="sub">근거: ${SRC.basic}</span></p>${ul(BASICS)}`);
+  B.push(`<p class="h">예방 프로그램 6단계 <span class="sub">[교육용 재구성] ${SRC.plan}</span></p><table class="t steps6"><tbody>${PG.steps.map((s,i)=>`<tr><th style="width:150px">${i+1}. ${esc(s.stage)}<br><span class="sub">${esc(s.title)}</span></th><td>${s.html}</td></tr>`).join("")}</tbody></table>`);
+  B.push(`<p class="h">조직 차원의 개선방안 (${sup?"관리감독자로서 팀에서 시작할 일":"관리감독자·회사에 요청할 일"}) <span class="sub">[지침 근거] ${SRC.org}</span></p>${PG.focus.map(d=>`<p style="margin-top:4px"><b>${d.k}</b></p>${ul(TIPS[d.k].org)}`).join("")}
+    <p class="sub">개인적 방법이 일터의 스트레스 요인을 줄이는 노력을 대신해서는 안 됩니다(NICE NG212 1.6.1).</p>`);
+  B.push(`<h2>도움받을 수 있는 곳</h2><p>근로자건강센터(안전보건공단, 무료 직무스트레스 상담) · 109 자살예방 상담전화(24시간) · 1577-0199 정신건강 위기상담(24시간) · 사내 EAP·보건관리자</p>
+    <p class="sub" style="border-left:3px solid #a8780c;padding:4px 8px;margin-top:6px">${RESULT_NOTE} 2주 이상 잠·식욕·의욕 변화가 계속되면 전문가 상담을 받아 보세요.</p>
+    <p class="h" style="margin-top:10px">출처</p><ol class="sub">${REFS.filter(r=>!/DISC/.test(r.t)).map(r=>`<li>${esc(r.t)}${r.u?` ${esc(r.l)} (${r.u})`:""}${r.w?` : ${esc(r.w)}`:""}</li>`).join("")}</ol>
+    <p class="sub">위 문헌은 직무스트레스 예방 원칙의 근거이며, 이 결과지의 개별 실천 문구를 직접 검증한 것은 아닙니다.</p>`);
+  el.innerHTML=B.map(b=>`<div class="rb">${b}</div>`).join("");
+  return [...el.querySelectorAll(".rb")];
+}
 async function makePdf(){
   const {jsPDF}=window.jspdf;
   const pdf=new jsPDF({unit:"mm",format:"a4",orientation:"portrait"});
   const PW=210,PH=297,M=10,CW=PW-2*M;let y=M;
-  const nodes=buildReport();
+  const nodes=ST.view==="s1r"?buildReportK():buildReport();
   if(document.fonts&&document.fonts.ready)await document.fonts.ready;
   for(const n of nodes){
     const cv=await html2canvas(n,{scale:2,backgroundColor:"#ffffff",logging:false});
@@ -1354,11 +1398,11 @@ function wirePdf(){
     if(inFrame){try{dl=window.claude&&window.claude.use?await window.claude.use("downloads"):null}catch(e){dl=null}
       if(!dl){show("이 화면에서는 파일 저장을 쓸 수 없습니다. '결과 요약 복사'로 내용을 옮겨 주세요.");return}}
     btn.disabled=true;btn.textContent="PDF 만드는 중…";msg.hidden=true;
-    const fn=`직무스트레스_4단계_결과_${ST.date||todayKST()}.pdf`;
+    const k1=ST.view==="s1r";const fn=`직무스트레스_${k1?"자가점검":"4단계"}_결과_${ST.date||todayKST()}.pdf`;
     try{
       const pdf=await makePdf();
       if(dl){await dl.save({filename:fn,data:pdf.output("blob")});show("PDF를 저장했습니다.")}
-      else{const blob=pdf.output("blob");const name=`stress-check-result_${ST.date||todayKST()}.pdf`; /* 일부 브라우저가 한글 파일명을 지우므로 영문 */
+      else{const blob=pdf.output("blob");const name=`stress-${k1?"step1":"check"}-result_${ST.date||todayKST()}.pdf`; /* 일부 브라우저가 한글 파일명을 지우므로 영문 */
         const url=URL.createObjectURL(blob);setTimeout(()=>URL.revokeObjectURL(url),600000);
         /* 삼성 인터넷은 blob 다운로드를 막는 경우가 있어 자동 다운로드 대신 공유·열기 버튼을 바로 보여 줌 */
         const samsung=/SamsungBrowser/i.test(navigator.userAgent);
@@ -1368,7 +1412,7 @@ function wirePdf(){
       $("report").innerHTML="";
       const c=e&&e.code;
       show(c==="declined"?"저장을 취소했습니다. 다시 누르면 받을 수 있습니다.":c==="rate_limited"?"저장 창이 이미 열려 있습니다. 잠시 뒤 다시 눌러 주세요.":"PDF를 만들지 못했습니다. 잠시 뒤 다시 시도해 주세요.");
-    }finally{btn.disabled=false;btn.textContent="PDF 다운로드"}
+    }finally{btn.disabled=false;btn.textContent=k1?"STEP 1 결과 PDF 다운로드":"PDF 다운로드"}
   });
 }
 
