@@ -980,7 +980,7 @@ function renderKossResult(){
   </section>`:""}
   ${RE||MODE==="34"?"":`<section class="card noprint">
     <h2>STEP 1 결과만 PDF로 받기</h2>
-    <p class="small muted">8각형 도표, 영역별 점수, 먼저 살펴볼 일터 요인, 예방 실천과 조직 개선방안을 A4 PDF로 저장합니다. 파일은 이 휴대폰(PC)에만 저장되고 어디에도 전송되지 않습니다.${MODE==="1"?"":" STEP 4까지 마치면 전체 결과지를 받을 수 있어요."}</p>
+    <p class="small muted">총점과 8각형 도표, 영역별 점수, 나에게 맞는 실천을 A4 2쪽 PDF로 저장합니다. 파일은 이 휴대폰(PC)에만 저장되고 어디에도 전송되지 않습니다.${MODE==="1"?"":" STEP 4까지 마치면 전체 결과지를 받을 수 있어요."}</p>
     <div class="row"><button class="btn${MODE==="1"?"":" ghost"}" type="button" id="pdf">STEP 1 결과 PDF 다운로드</button></div>
     <p class="small muted" id="pdfMsg" role="status" hidden></p>
     ${MODE==="1"&&!ST.sample?codeBox("4주 후 재진단에서 지금 결과와 비교할 때 쓰는 코드예요. PDF에도 들어 있어요."):""}
@@ -1335,13 +1335,9 @@ function buildReportK(){
     <p class="sub">높게 나온 영역은 "내가 약하다"가 아니라 "일터의 이 요인이 나에게 부담이 된다"는 뜻입니다. 출처: ${esc(CFG.src)}</p>`);
   B.push(`<h2>나에게 맞는 실천 <span class="sub">[교육용 재구성]</span></h2>${PG.focus.map(d=>`<p class="h">${d.k} <span class="sub">근거: ${esc(SRC_DOM[d.k]||SRC.domain)}</span></p>${ul(TIPS[d.k].me)}`).join("")}
     <p class="h">기본 회복 습관 <span class="sub">근거: ${SRC.basic}</span></p>${ul(BASICS)}`);
-  B.push(`<p class="h">예방 프로그램 6단계 <span class="sub">[교육용 재구성] ${SRC.plan}</span></p><table class="t steps6"><tbody>${PG.steps.map((s,i)=>`<tr><th style="width:150px">${i+1}. ${esc(s.stage)}<br><span class="sub">${esc(s.title)}</span></th><td>${s.html}</td></tr>`).join("")}</tbody></table>`);
-  B.push(`<p class="h">조직 차원의 개선방안 (${sup?"관리감독자로서 팀에서 시작할 일":"관리감독자·회사에 요청할 일"}) <span class="sub">[지침 근거] ${SRC.org}</span></p>${PG.focus.map(d=>`<p style="margin-top:4px"><b>${d.k}</b></p>${ul(TIPS[d.k].org)}`).join("")}
-    <p class="sub">개인적 방법이 일터의 스트레스 요인을 줄이는 노력을 대신해서는 안 됩니다(NICE NG212 1.6.1).</p>`);
-  B.push(`<h2>도움받을 수 있는 곳</h2><p>근로자건강센터(안전보건공단, 무료 직무스트레스 상담) · 109 자살예방 상담전화(24시간) · 1577-0199 정신건강 위기상담(24시간) · 사내 EAP·보건관리자</p>
-    <p class="sub" style="border-left:3px solid #a8780c;padding:4px 8px;margin-top:6px">${RESULT_NOTE} 2주 이상 잠·식욕·의욕 변화가 계속되면 전문가 상담을 받아 보세요.</p>
-    <p class="h" style="margin-top:10px">출처</p><ol class="sub">${REFS.filter(r=>!/DISC/.test(r.t)).map(r=>`<li>${esc(r.t)}${r.u?` ${esc(r.l)} (${r.u})`:""}${r.w?` : ${esc(r.w)}`:""}</li>`).join("")}</ol>
-    <p class="sub">위 문헌은 직무스트레스 예방 원칙의 근거이며, 이 결과지의 개별 실천 문구를 직접 검증한 것은 아닙니다.</p>`);
+  B.push(`<p class="h">도움받을 수 있는 곳</p><p class="sub">근로자건강센터(안전보건공단, 무료 직무스트레스 상담) · 109 자살예방 상담전화(24시간) · 1577-0199 정신건강 위기상담(24시간) · 사내 EAP·보건관리자</p>
+    <p class="sub" style="border-left:3px solid #a8780c;padding:4px 8px;margin-top:4px">${RESULT_NOTE} 2주 이상 잠·식욕·의욕 변화가 계속되면 전문가 상담을 받아 보세요.</p>
+    <p class="sub">출처: ${esc(CFG.src)} · NICE NG212(2022) · WHO 직장 정신건강 지침(2022)</p>`);
   el.innerHTML=B.map(b=>`<div class="rb">${b}</div>`).join("");
   return [...el.querySelectorAll(".rb")];
 }
